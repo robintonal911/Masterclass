@@ -1,0 +1,961 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--accent:#C8501A;--accent2:#185FA5;--mono:JetBrains Mono,monospace;--serif:Instrument Serif,serif;--sans:Syne,sans-serif}
+  body{font-family:var(--sans);color:var(--color-text-primary);line-height:1.6;font-size:15px}
+  .shell{display:flex;min-height:100vh;gap:0}
+  .sidebar{width:220px;min-width:220px;border-right:0.5px solid var(--color-border-tertiary);padding:1.5rem 0;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+  .sidebar-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-tertiary);padding:0 1.25rem;margin-bottom:.5rem;margin-top:1rem}
+  .nav-item{display:block;padding:.35rem 1.25rem;font-size:13px;color:var(--color-text-secondary);cursor:pointer;border-left:2px solid transparent;transition:all .15s}
+  .nav-item:hover{color:var(--color-text-primary);background:var(--color-background-secondary)}
+  .nav-item.active{color:var(--accent);border-left-color:var(--accent);background:var(--color-background-secondary)}
+  .main{flex:1;overflow-y:auto;padding:2rem 2.5rem;max-width:820px}
+  .section{display:none}.section.active{display:block}
+  h1{font-family:var(--serif);font-size:36px;font-weight:400;line-height:1.15;margin-bottom:.5rem}
+  h2{font-family:var(--sans);font-size:20px;font-weight:500;margin:2rem 0 .75rem;color:var(--color-text-primary)}
+  h3{font-family:var(--sans);font-size:15px;font-weight:500;margin:1.5rem 0 .5rem;color:var(--color-text-primary)}
+  p{margin-bottom:1rem;color:var(--color-text-secondary);font-size:14px;line-height:1.75}
+  .lede{font-size:16px;color:var(--color-text-primary);font-family:var(--serif);font-style:italic;margin-bottom:1.5rem;line-height:1.5}
+  code{font-family:var(--mono);font-size:12px;background:var(--color-background-secondary);padding:2px 6px;border-radius:4px;color:var(--color-text-primary)}
+  pre{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:1.25rem;overflow-x:auto;margin:1rem 0 1.5rem;font-family:var(--mono);font-size:12px;line-height:1.65;color:var(--color-text-primary)}
+  pre .kw{color:#C8501A}
+  pre .str{color:#185FA5}
+  pre .cmt{color:var(--color-text-tertiary)}
+  pre .fn{color:#0F6E56}
+  pre .var{color:#7F77DD}
+  .tag{display:inline-block;font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:4px;margin-right:4px;margin-bottom:4px}
+  .tag-coral{background:#FAECE7;color:#993C1D}
+  .tag-blue{background:#E6F1FB;color:#185FA5}
+  .tag-teal{background:#E1F5EE;color:#0F6E56}
+  .tag-purple{background:#EEEDFE;color:#534AB7}
+  .tag-amber{background:#FAEEDA;color:#854F0B}
+  .callout{border-left:3px solid var(--accent);background:var(--color-background-secondary);padding:1rem 1.25rem;border-radius:0 8px 8px 0;margin:1.25rem 0;font-size:14px;color:var(--color-text-primary)}
+  .callout-blue{border-left-color:var(--accent2)}
+  .callout-teal{border-left-color:#0F6E56}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin:1rem 0}
+  .card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:1rem 1.25rem}
+  .card h4{font-size:13px;font-weight:500;margin-bottom:.4rem}
+  .card p{font-size:12px;margin:0;color:var(--color-text-secondary)}
+  .divider{height:0.5px;background:var(--color-border-tertiary);margin:2rem 0}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;margin-right:4px}
+  .badge-green{background:#EAF3DE;color:#3B6D11}
+  .badge-amber{background:#FAEEDA;color:#854F0B}
+  .badge-red{background:#FCEBEB;color:#A32D2D}
+  .badge-blue{background:#E6F1FB;color:#185FA5}
+  .badge-purple{background:#EEEDFE;color:#534AB7}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:1rem 0 1.5rem}
+  th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-tertiary);border-bottom:0.5px solid var(--color-border-tertiary);padding:.5rem .75rem}
+  td{padding:.6rem .75rem;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top;color:var(--color-text-secondary)}
+  tr:last-child td{border-bottom:none}
+  .loop-diagram{display:flex;align-items:center;justify-content:center;gap:0;margin:1.5rem 0;flex-wrap:wrap;row-gap:.5rem}
+  .loop-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:.6rem 1rem;font-size:12px;font-weight:500;text-align:center;min-width:90px}
+  .loop-box.accent{background:#FAECE7;border-color:#F0997B;color:#993C1D}
+  .loop-box.blue{background:#E6F1FB;border-color:#85B7EB;color:#185FA5}
+  .loop-box.teal{background:#E1F5EE;border-color:#5DCAA5;color:#0F6E56}
+  .loop-box.purple{background:#EEEDFE;border-color:#AFA9EC;color:#534AB7}
+  .loop-arrow{font-size:18px;color:var(--color-text-tertiary);padding:0 .25rem}
+  .step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:50%;font-size:11px;font-weight:500;margin-right:.5rem;flex-shrink:0}
+  .step-row{display:flex;align-items:flex-start;margin-bottom:.75rem;font-size:14px;color:var(--color-text-secondary)}
+  .progress-bar{height:4px;background:var(--color-background-secondary);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+  .progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+  .section-count{font-size:11px;color:var(--color-text-tertiary);font-family:var(--mono);margin-bottom:1.5rem}
+  .next-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-family:var(--sans);padding:.5rem 1rem;border:0.5px solid var(--color-border-secondary);border-radius:6px;cursor:pointer;background:transparent;color:var(--color-text-primary);margin-top:1.5rem;transition:background .15s}
+  .next-btn:hover{background:var(--color-background-secondary)}
+  .framework-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1rem 0}
+  .fw-card{border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:.875rem 1rem}
+  .fw-card h4{font-size:13px;font-weight:500;margin-bottom:.25rem}
+  .fw-card .fw-sub{font-size:11px;color:var(--color-text-tertiary);font-family:var(--mono);margin-bottom:.5rem}
+  .fw-card p{font-size:12px;color:var(--color-text-secondary);margin:0 0 .5rem}
+  .verdict{font-size:11px;padding:2px 6px;border-radius:4px;display:inline-block}
+  .verdict-good{background:#EAF3DE;color:#3B6D11}
+  .verdict-mid{background:#FAEEDA;color:#854F0B}
+  .verdict-custom{background:#EEEDFE;color:#534AB7}
+  ul{padding-left:1.25rem;margin-bottom:1rem}
+  ul li{font-size:14px;color:var(--color-text-secondary);margin-bottom:.35rem;line-height:1.6}
+  ol{padding-left:1.25rem;margin-bottom:1rem}
+  ol li{font-size:14px;color:var(--color-text-secondary);margin-bottom:.5rem;line-height:1.6}
+  .inline-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--color-text-tertiary);display:block;margin-bottom:.25rem}
+  .memory-row{display:grid;grid-template-columns:120px 1fr;gap:.75rem;align-items:start;margin-bottom:.75rem;font-size:13px}
+  .memory-type{font-family:var(--mono);font-size:11px;font-weight:500;padding:.4rem .6rem;border-radius:6px;text-align:center}
+</style>
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Agentic AI Masterclass — a comprehensive guide to building agentic workflows from scratch</h2>
+<div class="shell">
+  <div class="sidebar">
+    <div class="sidebar-label">foundations</div>
+    <div class="nav-item active" data-sec="s0">What is an Agent?</div>
+    <div class="nav-item" data-sec="s1">Anatomy of an Agent</div>
+    <div class="nav-item" data-sec="s2">The ReAct Loop</div>
+    <div class="sidebar-label">building blocks</div>
+    <div class="nav-item" data-sec="s3">Tool Calling</div>
+    <div class="nav-item" data-sec="s4">Memory Systems</div>
+    <div class="nav-item" data-sec="s5">Orchestration Patterns</div>
+    <div class="sidebar-label">landscape</div>
+    <div class="nav-item" data-sec="s6">Framework Comparison</div>
+    <div class="nav-item" data-sec="s7">Build vs. Buy</div>
+    <div class="sidebar-label">building yours</div>
+    <div class="nav-item" data-sec="s8">From Scratch: Primitives</div>
+    <div class="nav-item" data-sec="s9">Production Hardening</div>
+    <div class="nav-item" data-sec="s10">Your Roadmap</div>
+  </div>
+  <div class="main">
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:9%"></div></div>
+
+    <!-- SECTION 0 -->
+    <div class="section active" id="s0">
+      <div class="section-count">01 / 11 — Foundations</div>
+      <h1>What is an<br><em>Agent</em>?</h1>
+      <p class="lede">Strip away the hype and you're left with one deceptively simple idea: a loop that thinks.</p>
+      <p>The word "agent" gets thrown around loosely, so let's nail down the definition from first principles. An agent is not a chatbot. It is not a prompt. It is not a pipeline. An <strong style="font-weight:500">agent is a program that uses an LLM as its reasoning engine to autonomously decide what actions to take, execute those actions, observe the results, and repeat — until it has accomplished a goal.</strong></p>
+      <p>The key word is <em>autonomously</em>. A standard LLM call is a single-shot input → output. You ask, it answers. Done. An agent is different: the model doesn't just produce a final answer — it decides what to <em>do next</em>, takes that action in the real world (calling an API, reading a file, running code), and feeds the result back into its own context. It loops until it's satisfied.</p>
+      <div class="callout">
+        <span class="inline-label">core definition</span>
+        An agent = LLM + tools + loop + goal. Remove any one of these and you don't have an agent. You have a prompt, a function, or an automation.
+      </div>
+
+      <h2>The spectrum of autonomy</h2>
+      <p>Agents exist on a spectrum. Understanding where your system sits on this spectrum is critical — it determines complexity, cost, risk, and reliability.</p>
+      <div class="grid3">
+        <div class="card"><h4>Single-turn LLM</h4><p>One prompt, one response. No loop, no tools. A calculator, not an agent.</p></div>
+        <div class="card"><h4>Tool-augmented LLM</h4><p>Model can call functions. Still usually single-shot — one round of tool calls, then final answer.</p></div>
+        <div class="card"><h4>Agentic loop</h4><p>Model iterates. Calls tools, observes, decides next step. True agent behavior.</p></div>
+        <div class="card"><h4>Supervised agent</h4><p>Human checkpoints are built in. Model acts, pauses for approval, continues. Safer but slower.</p></div>
+        <div class="card"><h4>Multi-agent system</h4><p>Multiple specialized agents. An orchestrator routes tasks. Parallelizable, scalable, complex.</p></div>
+        <div class="card"><h4>Fully autonomous</h4><p>Self-directed, self-correcting, runs indefinitely. Still largely research territory — be careful here.</p></div>
+      </div>
+
+      <h2>Why not just use a pipeline?</h2>
+      <p>A traditional software pipeline has hard-coded steps: step A → step B → step C. It's deterministic. An agent is different: the <em>path</em> is decided at runtime by the model. The model looks at the situation and asks "what should I do next?" The sequence of steps is not fixed — it emerges from reasoning.</p>
+      <p>This is both the power and the danger. An agent can handle novel situations your pipeline didn't anticipate. It can also go off the rails in ways a pipeline never could. Managing that tradeoff is most of what agentic engineering is about.</p>
+
+      <h2>What problems are actually worth solving with agents?</h2>
+      <p>Not everything should be an agent. Agents are best when:</p>
+      <ul>
+        <li>The task requires multiple dynamic steps whose sequence can't be pre-determined</li>
+        <li>The task requires using real-world tools (APIs, databases, browsers, code execution)</li>
+        <li>The task requires recovering from errors and adapting strategy mid-execution</li>
+        <li>The task is too long or complex for a single context window</li>
+        <li>You need parallelism across subtasks that each require reasoning</li>
+      </ul>
+      <p>If your task has a fixed, known sequence of steps: use a pipeline. If your task requires a human to decide what to do next based on results: that's where an agent shines.</p>
+      <button class="next-btn" onclick="go('s1')">Next: Anatomy of an Agent →</button>
+    </div>
+
+    <!-- SECTION 1 -->
+    <div class="section" id="s1">
+      <div class="section-count">02 / 11 — Foundations</div>
+      <h1>Anatomy of<br>an <em>Agent</em></h1>
+      <p class="lede">Every agent, regardless of framework or language, is built from the same five components.</p>
+
+      <h2>The five components</h2>
+      <div class="grid2">
+        <div class="card"><h4><span class="tag tag-coral">1</span> The Model (Brain)</h4><p>The LLM that does the reasoning. It reads context, decides what to do next, produces text or tool calls. GPT-4o, Claude Sonnet, Gemini 2.0, etc. The model is not the agent — it's the agent's reasoning organ.</p></div>
+        <div class="card"><h4><span class="tag tag-blue">2</span> Tools (Hands)</h4><p>Functions the model can invoke to interact with the world. Search, read file, call API, run code, send email. Without tools, an agent can only think — it can't act.</p></div>
+        <div class="card"><h4><span class="tag tag-teal">3</span> Memory (Mind)</h4><p>State across turns. Short-term (current context window), long-term (external vector DB or database), episodic (past interaction history), semantic (world knowledge). Memory is what makes an agent accumulate context over time.</p></div>
+        <div class="card"><h4><span class="tag tag-purple">4</span> Loop (Heartbeat)</h4><p>The execution cycle: think → act → observe → repeat. The loop is what separates an agent from a single LLM call. It runs until the agent decides it's done, or until a stop condition is hit.</p></div>
+        <div class="card"><h4><span class="tag tag-amber">5</span> Goal / Task (Direction)</h4><p>What the agent is trying to accomplish. Can be a user prompt, a programmatic task spec, or an objective passed from an orchestrator. The goal anchors the agent's decision-making across many steps.</p></div>
+        <div class="card"><h4>Optional: Planner</h4><p>A higher-level layer that decomposes a complex goal into a sequence of sub-goals before execution begins. Not all agents have an explicit planner — some just reason step-by-step implicitly via chain-of-thought.</p></div>
+      </div>
+
+      <h2>How it actually flows</h2>
+      <div class="loop-diagram">
+        <div class="loop-box blue">User goal<br><span style="font-size:10px;opacity:.7">input</span></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-box purple">Context<br><span style="font-size:10px;opacity:.7">assembled</span></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-box accent">LLM call<br><span style="font-size:10px;opacity:.7">reason</span></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-box teal">Tool call<br><span style="font-size:10px;opacity:.7">act</span></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-box">Observe<br><span style="font-size:10px;opacity:.7">result</span></div>
+        <div class="loop-arrow">↻</div>
+      </div>
+      <p>At each iteration: the model reads its full context (system prompt + task + conversation history + tool results), decides whether to call a tool or produce a final answer, executes the tool call if needed, appends the result to context, and repeats.</p>
+
+      <div class="callout callout-blue">
+        <span class="inline-label">critical insight</span>
+        The context window is the agent's working memory. Everything the agent has seen — its instructions, past thoughts, tool calls, and results — lives there. Managing context carefully is not an optimization, it's the core engineering challenge of agentic systems.
+      </div>
+
+      <h2>What the model actually sees</h2>
+      <p>This is the part most tutorials skip. Here is the actual structure of what gets sent to the LLM on each iteration:</p>
+      <pre><span class="cmt">// What lands in the model's context on every loop iteration:</span>
+
+[<span class="var">system_message</span>]
+  - Agent persona and instructions
+  - Available tools and their schemas
+  - Behavioral constraints (what it can/cannot do)
+  - Output format requirements
+
+[<span class="var">conversation_history</span>]
+  - user: original task
+  - assistant: (thought + tool_call from last step)
+  - tool_result: (result of that tool call)
+  - assistant: (next thought + tool_call)
+  - tool_result: ...
+  <span class="cmt">// This grows every iteration. That's the loop.</span>
+
+[<span class="var">current_user_turn</span>]
+  - Sometimes: injected context, retrieved memories
+  - Sometimes: intermediate instructions from orchestrator</pre>
+
+      <h2>The agent contract</h2>
+      <p>Every well-designed agent has an implicit or explicit contract:</p>
+      <ul>
+        <li><strong style="font-weight:500">Input specification:</strong> What the agent receives as its task</li>
+        <li><strong style="font-weight:500">Output specification:</strong> What it's expected to return when done</li>
+        <li><strong style="font-weight:500">Tool access:</strong> What tools it can use and what it cannot</li>
+        <li><strong style="font-weight:500">Termination condition:</strong> How it knows it's done (or when to give up)</li>
+        <li><strong style="font-weight:500">Error budget:</strong> What happens when a tool fails — retry? escalate? abort?</li>
+      </ul>
+      <p>Formalizing this contract — even if just in comments or a README — is the difference between an agent that's debuggable and one that's a black box.</p>
+      <button class="next-btn" onclick="go('s2')">Next: The ReAct Loop →</button>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section" id="s2">
+      <div class="section-count">03 / 11 — Foundations</div>
+      <h1>The ReAct<br><em>Loop</em></h1>
+      <p class="lede">The most important paper you need to read is "ReAct: Synergizing Reasoning and Acting in Language Models" (Yao et al., 2022). Everything else builds on this.</p>
+
+      <h2>The insight behind ReAct</h2>
+      <p>Before ReAct, researchers were trying to get models to either reason (chain-of-thought) or act (call tools) separately. ReAct's insight: interleave them. Let the model <em>think out loud about what to do</em>, then do it, then think about what the result means, then act again. This pattern — Reason → Act → Observe — is the backbone of every production agent today.</p>
+
+      <div class="callout">
+        <span class="inline-label">the react pattern</span>
+        <strong style="font-weight:500">Thought:</strong> "I need to find the current price of AAPL. I should use the search tool."<br>
+        <strong style="font-weight:500">Action:</strong> <code>search("AAPL stock price today")</code><br>
+        <strong style="font-weight:500">Observation:</strong> <code>"AAPL is currently trading at $227.48, up 1.2%"</code><br>
+        <strong style="font-weight:500">Thought:</strong> "Now I have the price. I can answer the user."<br>
+        <strong style="font-weight:500">Final answer:</strong> "AAPL is currently at $227.48..."
+      </div>
+
+      <h2>ReAct in actual code</h2>
+      <p>Here's the minimal implementation of a ReAct loop. This is ~50 lines of Python and constitutes the core of what every framework is doing under the hood:</p>
+      <pre><span class="kw">import</span> anthropic
+<span class="kw">import</span> json
+
+client = anthropic.Anthropic()
+tools = [...]  <span class="cmt"># your tool definitions</span>
+tool_map = {<span class="str">"search"</span>: search_fn, <span class="str">"read_file"</span>: read_file_fn}
+
+<span class="kw">def</span> <span class="fn">run_agent</span>(task: str, max_steps: int = <span class="var">10</span>):
+    messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: task}]
+
+    <span class="kw">for</span> step <span class="kw">in</span> range(max_steps):
+        <span class="cmt"># 1. REASON: call the model</span>
+        response = client.messages.create(
+            model=<span class="str">"claude-sonnet-4-20250514"</span>,
+            system=SYSTEM_PROMPT,
+            tools=tools,
+            messages=messages,
+        )
+
+        <span class="cmt"># 2. CHECK: did it finish or want to act?</span>
+        <span class="kw">if</span> response.stop_reason == <span class="str">"end_turn"</span>:
+            <span class="kw">return</span> response.content[<span class="var">0</span>].text  <span class="cmt"># done</span>
+
+        <span class="cmt"># 3. ACT: execute the tool calls</span>
+        tool_results = []
+        <span class="kw">for</span> block <span class="kw">in</span> response.content:
+            <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+                fn = tool_map[block.name]
+                result = fn(**block.input)
+                tool_results.append({
+                    <span class="str">"type"</span>: <span class="str">"tool_result"</span>,
+                    <span class="str">"tool_use_id"</span>: block.id,
+                    <span class="str">"content"</span>: json.dumps(result)
+                })
+
+        <span class="cmt"># 4. OBSERVE: append everything back to context</span>
+        messages.append({<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: response.content})
+        messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: tool_results})
+        <span class="cmt"># 5. LOOP back to step 1 ↑</span>
+
+    <span class="kw">return</span> <span class="str">"Max steps reached."</span>  <span class="cmt"># safety exit</span></pre>
+
+      <p>That's it. That is an agent. Everything in LangChain, CrewAI, AutoGen — it's this loop with scaffolding around it.</p>
+
+      <h2>Variants of the loop</h2>
+      <p>The basic ReAct loop has been extended in several important ways:</p>
+      <div class="grid2">
+        <div class="card"><h4>ReAct + Reflection (Reflexion)</h4><p>After each trajectory, the agent reflects on what went wrong and stores a natural-language critique. On the next run, that critique is injected into the system prompt. Dramatically improves multi-attempt performance.</p></div>
+        <div class="card"><h4>Plan-and-Execute</h4><p>A planner LLM call generates a plan upfront, then an executor agent works through each step. Separates "figure out what to do" from "do it." Useful for long, complex tasks.</p></div>
+        <div class="card"><h4>Tree of Thoughts (ToT)</h4><p>At each step, generate N candidate next actions, evaluate each, and pursue the most promising branch. Expensive but powerful for tasks where early decisions have big downstream effects.</p></div>
+        <div class="card"><h4>Structured Output Loop</h4><p>Force the model to always emit a JSON object with fields like <code>thought</code>, <code>action</code>, <code>action_input</code>. Parse deterministically. Reduces hallucination of tool calls at the cost of some flexibility.</p></div>
+      </div>
+
+      <h2>The two stop conditions</h2>
+      <p>Every loop needs clear stop conditions or it will run forever and rack up your API bill:</p>
+      <div class="step-row"><div class="step-num">1</div><div><strong style="font-weight:500">Goal completion:</strong> The model returns a final answer without a tool call (<code>stop_reason == "end_turn"</code> with no tool_use blocks). This is the happy path.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div><strong style="font-weight:500">Max steps exceeded:</strong> A hard integer limit on iterations. Always set this. Default: 10–20 steps for most tasks, up to 50 for complex research tasks. Log a warning when this triggers — it signals a task you need to redesign.</div></div>
+
+      <div class="callout callout-teal">
+        <span class="inline-label">pro tip</span>
+        Build a <strong style="font-weight:500">step trace</strong> into every agent from day one. Log each step: what the model thought, what tool it called, what the result was. Without this, debugging agents is nearly impossible. It's also how you build intuition for what's actually happening inside the loop.
+      </div>
+      <button class="next-btn" onclick="go('s3')">Next: Tool Calling →</button>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section" id="s3">
+      <div class="section-count">04 / 11 — Building Blocks</div>
+      <h1>Tool Calling<br><em>in Depth</em></h1>
+      <p class="lede">Tools are the agent's interface with the real world. How you design them is as important as how you design the agent itself.</p>
+
+      <h2>What tool calling actually is</h2>
+      <p>Every major LLM provider implements tool calling the same way at the protocol level: you pass a JSON schema describing your functions alongside your message. The model, when it decides to use a tool, returns a structured JSON object instead of plain text. Your code parses that, executes the function, and returns the result.</p>
+      <p>The model does not <em>call</em> your code directly — it emits a structured description of what it wants to call. Your code does the actual execution. This is a critical distinction: the model never has direct I/O access to anything. It only ever communicates through text/JSON.</p>
+
+      <h2>The tool schema</h2>
+      <p>Every tool needs three things: a name, a description, and a parameter schema. The description is not documentation — it's part of the model's decision-making context. A bad description leads to the model calling the wrong tool or calling it incorrectly.</p>
+      <pre><span class="cmt"># Claude-style tool definition</span>
+tool = {
+    <span class="str">"name"</span>: <span class="str">"web_search"</span>,
+    <span class="str">"description"</span>: <span class="str">"""Search the web for current information.
+    Use this when you need facts, recent events, or data you
+    don't have in context. Returns the top 5 results with
+    titles, URLs, and snippets."""</span>,
+    <span class="str">"input_schema"</span>: {
+        <span class="str">"type"</span>: <span class="str">"object"</span>,
+        <span class="str">"properties"</span>: {
+            <span class="str">"query"</span>: {
+                <span class="str">"type"</span>: <span class="str">"string"</span>,
+                <span class="str">"description"</span>: <span class="str">"The search query. Be specific."</span>
+            },
+            <span class="str">"num_results"</span>: {
+                <span class="str">"type"</span>: <span class="str">"integer"</span>,
+                <span class="str">"description"</span>: <span class="str">"How many results to return (1-10)"</span>,
+                <span class="str">"default"</span>: <span class="var">5</span>
+            }
+        },
+        <span class="str">"required"</span>: [<span class="str">"query"</span>]
+    }
+}</pre>
+
+      <h2>Tool design principles</h2>
+      <div class="grid2">
+        <div class="card"><h4>Make tools atomic</h4><p>One tool, one concern. Don't build a <code>do_everything</code> tool. Build <code>read_file</code>, <code>write_file</code>, <code>list_directory</code> separately. The model decides which to use.</p></div>
+        <div class="card"><h4>Return structured data</h4><p>Return JSON, not prose. The model can parse structured data far more reliably than it can interpret a paragraph of text from a tool result.</p></div>
+        <div class="card"><h4>Include error info</h4><p>When a tool fails, return a structured error: <code>{"error": "File not found", "path": "/x/y"}</code>. Let the model reason about the failure and decide what to do next.</p></div>
+        <div class="card"><h4>Keep results concise</h4><p>Tool results go into the context window. A tool that returns 50KB of data on every call will exhaust your context budget in 3-4 iterations. Summarize, paginate, or truncate aggressively.</p></div>
+        <div class="card"><h4>Make descriptions decision-relevant</h4><p>The description should tell the model <em>when</em> to use this tool, not just what it does. "Use this when you need to verify current stock prices, not for historical data" outperforms "gets stock prices."</p></div>
+        <div class="card"><h4>Add side-effect warnings</h4><p>If a tool is destructive or irreversible, say so in the description: "WARNING: This permanently deletes the file. Only use when explicitly asked to delete." The model respects this.</p></div>
+      </div>
+
+      <h2>The tool execution layer</h2>
+      <p>Between the model's tool call and the real function, you need an execution layer. This is where most production complexity lives:</p>
+      <pre><span class="kw">class</span> <span class="fn">ToolExecutor</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, tools: dict):
+        self.tools = tools
+        self.call_log = []
+
+    <span class="kw">async def</span> <span class="fn">execute</span>(self, name: str, inputs: dict) -> dict:
+        <span class="kw">if</span> name <span class="kw">not in</span> self.tools:
+            <span class="kw">return</span> {<span class="str">"error"</span>: <span class="str">f"Unknown tool: {name}"</span>}
+
+        fn = self.tools[name]
+        <span class="kw">try</span>:
+            <span class="cmt"># validate inputs against schema first</span>
+            validated = self.<span class="fn">validate</span>(name, inputs)
+
+            <span class="cmt"># rate limit check</span>
+            <span class="kw">await</span> self.<span class="fn">check_rate_limit</span>(name)
+
+            <span class="cmt"># execute with timeout</span>
+            result = <span class="kw">await</span> asyncio.<span class="fn">wait_for</span>(
+                fn(**validated), timeout=<span class="var">30.0</span>
+            )
+
+            <span class="cmt"># log for observability</span>
+            self.call_log.<span class="fn">append</span>({
+                <span class="str">"tool"</span>: name, <span class="str">"inputs"</span>: inputs,
+                <span class="str">"result"</span>: result, <span class="str">"success"</span>: <span class="kw">True</span>
+            })
+            <span class="kw">return</span> result
+
+        <span class="kw">except</span> asyncio.TimeoutError:
+            <span class="kw">return</span> {<span class="str">"error"</span>: <span class="str">"Tool timed out after 30s"</span>}
+        <span class="kw">except</span> Exception <span class="kw">as</span> e:
+            <span class="kw">return</span> {<span class="str">"error"</span>: str(e)}</pre>
+
+      <h2>Tool categories</h2>
+      <div class="grid3">
+        <div class="card"><h4>Read / retrieve</h4><p>web search, read file, query DB, fetch URL, vector search, calendar lookup</p></div>
+        <div class="card"><h4>Write / mutate</h4><p>write file, send email, create issue, insert row, update record, post message</p></div>
+        <div class="card"><h4>Compute / transform</h4><p>run Python, execute SQL, parse JSON, call math API, resize image, convert format</p></div>
+        <div class="card"><h4>Interact / browse</h4><p>click element, fill form, take screenshot, navigate URL, scroll page</p></div>
+        <div class="card"><h4>Spawn / delegate</h4><p>create sub-agent, call another LLM, spawn parallel worker, pass to specialist</p></div>
+        <div class="card"><h4>Observe / sense</h4><p>check if file exists, read system time, poll endpoint status, detect change</p></div>
+      </div>
+
+      <button class="next-btn" onclick="go('s4')">Next: Memory Systems →</button>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section" id="s4">
+      <div class="section-count">05 / 11 — Building Blocks</div>
+      <h1>Memory<br><em>Systems</em></h1>
+      <p class="lede">An agent with no memory is an amnesiac. It restarts from scratch every iteration. Real agents maintain state — intelligently, intentionally.</p>
+
+      <h2>The four types of memory</h2>
+      <div class="memory-row">
+        <div class="memory-type" style="background:#E6F1FB;color:#185FA5">In-context<br>memory</div>
+        <div><p style="margin:0;font-size:13px;color:var(--color-text-secondary)"><strong style="font-weight:500">What it is:</strong> The conversation history in the current context window. Everything the agent has seen in this session.<br><strong style="font-weight:500">Limits:</strong> Context window size (128K–1M tokens depending on model). Cost scales linearly. Doesn't persist across sessions.<br><strong style="font-weight:500">Use for:</strong> Current task state, recent tool results, intermediate reasoning.</p></div>
+      </div>
+      <div class="memory-row">
+        <div class="memory-type" style="background:#EEEDFE;color:#534AB7">External<br>memory</div>
+        <div><p style="margin:0;font-size:13px;color:var(--color-text-secondary)"><strong style="font-weight:500">What it is:</strong> A database (relational, vector, or document) outside the context window. Retrieved via tool calls.<br><strong style="font-weight:500">How it works:</strong> Store facts/documents. On each iteration, retrieve relevant chunks and inject them into context.<br><strong style="font-weight:500">Use for:</strong> Long-term user preferences, large document corpora, persistent facts across sessions.</p></div>
+      </div>
+      <div class="memory-row">
+        <div class="memory-type" style="background:#E1F5EE;color:#0F6E56">Episodic<br>memory</div>
+        <div><p style="margin:0;font-size:13px;color:var(--color-text-secondary)"><strong style="font-weight:500">What it is:</strong> A log of past agent runs — what the agent did, what happened, what worked or failed.<br><strong style="font-weight:500">How it works:</strong> At session end, summarize the run and store. On future runs, retrieve relevant past episodes.<br><strong style="font-weight:500">Use for:</strong> Reflexion-style learning, avoiding repeated mistakes, user history.</p></div>
+      </div>
+      <div class="memory-row">
+        <div class="memory-type" style="background:#FAECE7;color:#993C1D">Procedural<br>memory</div>
+        <div><p style="margin:0;font-size:13px;color:var(--color-text-secondary)"><strong style="font-weight:500">What it is:</strong> The agent's skills — stored as reusable code, prompt templates, or sub-agent definitions.<br><strong style="font-weight:500">How it works:</strong> An agent can write and save a function. Future runs can load and call it.<br><strong style="font-weight:500">Use for:</strong> Complex workflows, learned sub-routines, code generation agents.</p></div>
+      </div>
+
+      <h2>RAG: the workhorse of external memory</h2>
+      <p>Retrieval-Augmented Generation is the standard pattern for giving agents access to large knowledge bases. The architecture is:</p>
+      <div class="loop-diagram" style="flex-direction:column;align-items:flex-start;gap:.5rem">
+        <div style="display:flex;align-items:center;gap:.5rem"><div class="loop-box blue" style="min-width:130px">Ingest documents</div><div style="font-size:12px;color:var(--color-text-secondary)">chunk → embed → store in vector DB</div></div>
+        <div style="display:flex;align-items:center;gap:.5rem"><div class="loop-box purple" style="min-width:130px">Query time</div><div style="font-size:12px;color:var(--color-text-secondary)">embed the question → ANN search → retrieve top-k chunks</div></div>
+        <div style="display:flex;align-items:center;gap:.5rem"><div class="loop-box teal" style="min-width:130px">Inject context</div><div style="font-size:12px;color:var(--color-text-secondary)">prepend chunks to prompt → model reads them as context</div></div>
+        <div style="display:flex;align-items:center;gap:.5rem"><div class="loop-box accent" style="min-width:130px">Generate answer</div><div style="font-size:12px;color:var(--color-text-secondary)">model answers grounded in retrieved facts</div></div>
+      </div>
+
+      <h2>The context window management problem</h2>
+      <p>In a long-running agent, context grows every step. Left unchecked, you'll hit the token limit and the agent will crash. Three main strategies:</p>
+      <div class="grid3">
+        <div class="card"><h4>Summarize and compress</h4><p>At N steps, summarize older history into a compact paragraph. Replace the old messages with the summary. Works well but loses detail.</p></div>
+        <div class="card"><h4>Sliding window</h4><p>Keep only the last N turns in context. Simple to implement, low latency. Risk: the agent forgets early-conversation context.</p></div>
+        <div class="card"><h4>External state store</h4><p>Write key facts to a structured state object after each step. On each iteration, serialize the state object into the prompt. Most robust for long-running tasks.</p></div>
+      </div>
+
+      <h2>State management pattern</h2>
+      <pre><span class="cmt"># Structured agent state — serialize into context each step</span>
+<span class="kw">class</span> <span class="fn">AgentState</span>(BaseModel):
+    task: str
+    status: Literal[<span class="str">"running"</span>, <span class="str">"done"</span>, <span class="str">"failed"</span>]
+    step: int
+    plan: list[str]           <span class="cmt"># high-level subtasks</span>
+    completed: list[str]      <span class="cmt"># what's been done</span>
+    findings: dict            <span class="cmt"># key facts discovered so far</span>
+    errors: list[str]         <span class="cmt"># what failed and why</span>
+    result: str | None
+
+<span class="cmt"># Inject as structured context on each loop iteration:</span>
+state_context = <span class="str">f"""
+Current state:
+- Step: {state.step}
+- Completed: {state.completed}
+- Key findings: {json.dumps(state.findings, indent=2)}
+- Errors encountered: {state.errors}
+"""</span></pre>
+
+      <button class="next-btn" onclick="go('s5')">Next: Orchestration Patterns →</button>
+    </div>
+
+    <!-- SECTION 5 -->
+    <div class="section" id="s5">
+      <div class="section-count">06 / 11 — Building Blocks</div>
+      <h1>Orchestration<br><em>Patterns</em></h1>
+      <p class="lede">Single agents break down at scale. Multi-agent orchestration is how you build systems that handle complex, long-horizon tasks.</p>
+
+      <h2>Single agent (baseline)</h2>
+      <p>One model, one loop, one set of tools. Works well for tasks that fit in a single context window and can be completed in under ~20 steps. This is your default — don't add complexity until you've exhausted the single-agent approach.</p>
+      <p><span class="badge badge-green">Pros</span> Simple to debug, cheap, low latency, easy to reason about.</p>
+      <p><span class="badge badge-red">Cons</span> Context limits, can't parallelize, generalist vs. specialist tradeoff.</p>
+
+      <h2>Orchestrator + subagents</h2>
+      <p>An orchestrator receives the high-level task, breaks it into subtasks, and delegates each to a specialized subagent. Subagents return results; the orchestrator synthesizes them.</p>
+      <pre><span class="cmt"># Orchestrator delegates via tool calls</span>
+tools = [
+    {<span class="str">"name"</span>: <span class="str">"research_agent"</span>, <span class="str">"description"</span>: <span class="str">"Researches a topic on the web"</span>},
+    {<span class="str">"name"</span>: <span class="str">"code_agent"</span>, <span class="str">"description"</span>: <span class="str">"Writes and executes Python code"</span>},
+    {<span class="str">"name"</span>: <span class="str">"writer_agent"</span>, <span class="str">"description"</span>: <span class="str">"Writes polished prose from notes"</span>},
+]
+<span class="cmt"># Each "tool" is actually another agent.run() call
+# The orchestrator sees the results as tool output.</span></pre>
+      <p><span class="badge badge-green">Pros</span> Specialization, parallelism, tasks can exceed single context window.</p>
+      <p><span class="badge badge-red">Cons</span> More complexity, coordination overhead, harder to debug, higher cost.</p>
+
+      <h2>Parallel fan-out</h2>
+      <p>For independent subtasks, run subagents in parallel. A research task like "compare 5 competitors" can spawn 5 research agents simultaneously, collect their results, then synthesize.</p>
+      <pre><span class="kw">import</span> asyncio
+
+<span class="kw">async def</span> <span class="fn">parallel_research</span>(topics: list[str]):
+    tasks = [research_agent.<span class="fn">run</span>(t) <span class="kw">for</span> t <span class="kw">in</span> topics]
+    results = <span class="kw">await</span> asyncio.<span class="fn">gather</span>(*tasks)
+    <span class="kw">return</span> dict(zip(topics, results))</pre>
+
+      <h2>Human-in-the-loop (HITL)</h2>
+      <p>Build explicit approval checkpoints before irreversible or high-stakes actions. The agent pauses, presents its plan, and waits for confirmation. This is not weakness — it's the right engineering choice for most production systems today.</p>
+      <pre><span class="kw">async def</span> <span class="fn">request_approval</span>(action: str, details: dict) -> bool:
+    <span class="cmt"># Send to your UI / Slack / email for human review</span>
+    approval_request = {
+        <span class="str">"action"</span>: action,
+        <span class="str">"details"</span>: details,
+        <span class="str">"id"</span>: str(uuid4())
+    }
+    <span class="kw">await</span> notify_human(approval_request)
+    <span class="kw">return await</span> wait_for_approval(approval_request[<span class="str">"id"</span>], timeout=<span class="var">300</span>)</pre>
+
+      <h2>Pattern decision matrix</h2>
+      <table>
+        <thead><tr><th>Pattern</th><th>Use when</th><th>Complexity</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Single agent</td><td>Task fits in one context window, &lt;20 steps</td><td><span class="badge badge-green">Low</span></td><td><span class="badge badge-green">Low</span></td></tr>
+          <tr><td>Plan-then-execute</td><td>Complex task, order matters, plan can be stated upfront</td><td><span class="badge badge-blue">Medium</span></td><td><span class="badge badge-blue">Medium</span></td></tr>
+          <tr><td>Orchestrator + subagents</td><td>Heterogeneous subtasks, need specialists</td><td><span class="badge badge-amber">High</span></td><td><span class="badge badge-amber">High</span></td></tr>
+          <tr><td>Parallel fan-out</td><td>Many independent tasks, speed is critical</td><td><span class="badge badge-blue">Medium</span></td><td><span class="badge badge-amber">High</span></td></tr>
+          <tr><td>HITL</td><td>Irreversible actions, high stakes, compliance requirements</td><td><span class="badge badge-blue">Medium</span></td><td><span class="badge badge-green">Low</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-blue">
+        <span class="inline-label">architectural principle</span>
+        Start with the simplest pattern that could work. The cost of debugging a multi-agent system is roughly 10x that of debugging a single agent. Add agents when you hit a concrete bottleneck — not because it sounds impressive.
+      </div>
+      <button class="next-btn" onclick="go('s6')">Next: Framework Comparison →</button>
+    </div>
+
+    <!-- SECTION 6 -->
+    <div class="section" id="s6">
+      <div class="section-count">07 / 11 — Landscape</div>
+      <h1>Framework<br><em>Landscape</em></h1>
+      <p class="lede">There are roughly a dozen serious agentic frameworks. Here's an honest assessment of each — what they're actually good for, and where they fall short.</p>
+
+      <div class="framework-grid">
+        <div class="fw-card">
+          <h4>LangChain</h4>
+          <div class="fw-sub">Python / JS · Most popular</div>
+          <p>The OG framework. Massive ecosystem, tons of integrations, huge community. Has evolved from chains → LCEL → LangGraph. LangGraph is their serious agent framework: graph-based, stateful, well-designed.</p>
+          <p><span class="badge badge-green">Good for:</span> RAG pipelines, getting started fast, prototype to production<br><span class="badge badge-red">Watch out:</span> Abstraction leaks badly. Heavy abstractions obscure what's actually happening. Debugging is painful. Over-engineered for simple tasks.</p>
+          <span class="verdict verdict-good">Recommended for RAG</span>
+        </div>
+        <div class="fw-card">
+          <h4>LangGraph</h4>
+          <div class="fw-sub">Python · Graph-based agent state</div>
+          <p>LangChain's proper agent framework. Represents agent flow as a directed graph of nodes. State management is first-class. Supports cycles (loops), branching, HITL checkpoints, streaming.</p>
+          <p><span class="badge badge-green">Good for:</span> Production agents that need clear state management, HITL workflows, complex routing<br><span class="badge badge-red">Watch out:</span> Graph paradigm has a learning curve. Still has LangChain baggage.</p>
+          <span class="verdict verdict-good">Recommended for production</span>
+        </div>
+        <div class="fw-card">
+          <h4>CrewAI</h4>
+          <div class="fw-sub">Python · Role-based multi-agent</div>
+          <p>"Crews" of agents with defined roles, goals, and backstories. Opinionated: you define agents and tasks, the framework handles orchestration. Great DX for multi-agent systems.</p>
+          <p><span class="badge badge-green">Good for:</span> Multi-agent workflows with clear role separation, demos, content pipelines<br><span class="badge badge-red">Watch out:</span> Abstraction hides too much. Hard to customize deeply. "Crew" metaphor breaks down for technical tasks.</p>
+          <span class="verdict verdict-mid">Good for quick prototyping</span>
+        </div>
+        <div class="fw-card">
+          <h4>AutoGen (Microsoft)</h4>
+          <div class="fw-sub">Python · Conversation-based multi-agent</div>
+          <p>Agents as conversational participants. An "AssistantAgent" and "UserProxyAgent" converse until a task is done. AutoGen v0.4 rewrite (AgentChat) is much cleaner. Solid for code-execution tasks.</p>
+          <p><span class="badge badge-green">Good for:</span> Code generation, math, tasks requiring code execution, multi-agent debate patterns<br><span class="badge badge-red">Watch out:</span> The conversation metaphor gets awkward for non-conversational tasks. API is verbose.</p>
+          <span class="verdict verdict-mid">Good for code-heavy agents</span>
+        </div>
+        <div class="fw-card">
+          <h4>Pydantic AI</h4>
+          <div class="fw-sub">Python · Type-safe, Pythonic</div>
+          <p>New entrant from the Pydantic team. Uses Python type annotations as the primary interface. Define tool inputs/outputs as Pydantic models; the framework handles schema generation and validation.</p>
+          <p><span class="badge badge-green">Good for:</span> Teams that care about type safety, validation, clean Python APIs. Production-ready feel from day one.<br><span class="badge badge-red">Watch out:</span> Newer, smaller community. Less ecosystem depth.</p>
+          <span class="verdict verdict-good">Recommended for new projects</span>
+        </div>
+        <div class="fw-card">
+          <h4>LlamaIndex</h4>
+          <div class="fw-sub">Python / JS · RAG-first</div>
+          <p>Originally a RAG framework, now has a full agent layer (LlamaIndex Workflows). Strong data connectors and indexing. Better than LangChain for document-heavy RAG tasks.</p>
+          <p><span class="badge badge-green">Good for:</span> Document intelligence, structured data extraction, knowledge base agents<br><span class="badge badge-red">Watch out:</span> Agent layer is secondary to RAG. Less mature for pure agent tasks.</p>
+          <span class="verdict verdict-good">Recommended for document AI</span>
+        </div>
+        <div class="fw-card">
+          <h4>Haystack (deepset)</h4>
+          <div class="fw-sub">Python · Pipeline-focused</div>
+          <p>Pipeline-as-a-graph. Strong focus on NLP and enterprise search. Good for production-grade RAG at scale. Slightly less flexible for agentic loops.</p>
+          <p><span class="badge badge-green">Good for:</span> Enterprise search, production RAG, document processing<br><span class="badge badge-red">Watch out:</span> More pipeline than agent. The graph model for agents is less intuitive than LangGraph.</p>
+          <span class="verdict verdict-mid">Good for enterprise search</span>
+        </div>
+        <div class="fw-card">
+          <h4>Anthropic SDK (raw)</h4>
+          <div class="fw-sub">Python / JS / TypeScript · No abstractions</div>
+          <p>Just the API. You implement the ReAct loop yourself. No magic, no overhead, total control. The code you write is exactly what executes. The 50-line agent from Section 3 is this approach.</p>
+          <p><span class="badge badge-green">Good for:</span> Full control, tight latency requirements, when you know exactly what you're building, production systems where debuggability matters<br><span class="badge badge-red">Watch out:</span> More code to write and maintain. You reinvent wheels.</p>
+          <span class="verdict verdict-custom">Best for custom/production</span>
+        </div>
+      </div>
+
+      <h2>The honest truth about frameworks</h2>
+      <p>Most agentic frameworks were built to solve the developer experience problem of <em>getting started</em>. They abstract away the loop, the tool handling, the message formatting. That's genuinely useful for prototyping.</p>
+      <p>But in production, those same abstractions become friction. You need to understand what's in the prompt. You need to handle errors your way. You need to control context window management. Every production team I've seen eventually strips back framework abstractions and writes closer to the metal.</p>
+      <div class="callout">
+        <span class="inline-label">recommendation</span>
+        Use frameworks to learn and prototype. Understand them deeply enough to know what they're doing. For production systems with non-trivial requirements, build on the raw SDK with a thin layer of your own utilities. You'll thank yourself later.
+      </div>
+      <button class="next-btn" onclick="go('s7')">Next: Build vs. Buy →</button>
+    </div>
+
+    <!-- SECTION 7 -->
+    <div class="section" id="s7">
+      <div class="section-count">08 / 11 — Landscape</div>
+      <h1>Build vs.<br><em>Buy</em></h1>
+      <p class="lede">No-code platforms like n8n and Zapier vs. low-code frameworks vs. raw SDK. Here's when each option is the right call — and when it isn't.</p>
+
+      <h2>The spectrum</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>Examples</th><th>Control</th><th>Speed to ship</th><th>Ceiling</th></tr></thead>
+        <tbody>
+          <tr><td>No-code visual</td><td>n8n, Zapier, Make, Voiceflow</td><td><span class="badge badge-red">Minimal</span></td><td><span class="badge badge-green">Fastest</span></td><td>Low — hits walls fast</td></tr>
+          <tr><td>Low-code managed</td><td>Relevance AI, Dust.tt, Vertex AI Agents</td><td><span class="badge badge-amber">Limited</span></td><td><span class="badge badge-green">Fast</span></td><td>Medium — good for standard patterns</td></tr>
+          <tr><td>High-level framework</td><td>CrewAI, LangGraph, AutoGen</td><td><span class="badge badge-blue">Medium</span></td><td><span class="badge badge-blue">Medium</span></td><td>High — can go deep with effort</td></tr>
+          <tr><td>SDK + utilities</td><td>Anthropic SDK + custom layer</td><td><span class="badge badge-green">High</span></td><td><span class="badge badge-amber">Slower</span></td><td>Very high — limited by your engineering</td></tr>
+          <tr><td>Raw API</td><td>HTTP calls, no SDK</td><td><span class="badge badge-green">Complete</span></td><td><span class="badge badge-red">Slowest</span></td><td>Unlimited — but high maintenance</td></tr>
+        </tbody>
+      </table>
+
+      <h2>When to use no-code platforms (n8n, Zapier)</h2>
+      <p><span class="badge badge-green">Use them when:</span></p>
+      <ul>
+        <li>The workflow is a known pattern (notification → summarize → send email)</li>
+        <li>Non-technical stakeholders need to own and modify the workflow</li>
+        <li>Speed of deployment matters more than latency or cost efficiency</li>
+        <li>You're connecting existing SaaS tools with a thin AI layer</li>
+        <li>The workflow doesn't require dynamic tool selection — steps are fixed</li>
+      </ul>
+      <p><span class="badge badge-red">Avoid them when:</span></p>
+      <ul>
+        <li>The agent needs to decide its own next step dynamically</li>
+        <li>You need custom error handling and recovery logic</li>
+        <li>Latency or cost is a constraint (managed platforms are expensive at scale)</li>
+        <li>You're building a product, not internal tooling — vendor lock-in is existential</li>
+        <li>You need observability, custom logging, or complex state management</li>
+      </ul>
+
+      <h2>The n8n misconception</h2>
+      <p>n8n and similar tools are excellent automation platforms. But they are fundamentally <em>workflow orchestrators</em>, not agent frameworks. The agent in an n8n flow is typically a single "AI node" with a prompt. The autonomy, the loop, the dynamic decision-making — that's not what n8n is designed for. You can hack it together, but you're fighting the tool.</p>
+      <p>The real question is: does your AI need to make dynamic decisions about what to do next, or does it just need to process data in a known sequence? If the latter, n8n is great. If the former, you need an agent loop.</p>
+
+      <h2>Evaluating the build-your-own case</h2>
+      <div class="grid2">
+        <div class="card"><h4>You should build your own if...</h4>
+          <ul style="padding-left:1rem;margin:0">
+            <li style="font-size:12px;margin-bottom:.25rem">You need very specific control over context management</li>
+            <li style="font-size:12px;margin-bottom:.25rem">Latency is critical and you can't afford framework overhead</li>
+            <li style="font-size:12px;margin-bottom:.25rem">Your tool execution pattern is non-standard</li>
+            <li style="font-size:12px;margin-bottom:.25rem">You're building a platform that other agents will run on</li>
+            <li style="font-size:12px">You want to understand the system completely</li>
+          </ul>
+        </div>
+        <div class="card"><h4>Stick with a framework if...</h4>
+          <ul style="padding-left:1rem;margin:0">
+            <li style="font-size:12px;margin-bottom:.25rem">You need to ship in days, not weeks</li>
+            <li style="font-size:12px;margin-bottom:.25rem">Standard patterns cover 80%+ of your use case</li>
+            <li style="font-size:12px;margin-bottom:.25rem">Your team is still learning agentic patterns</li>
+            <li style="font-size:12px;margin-bottom:.25rem">You need rich integrations (email, Slack, DB connectors)</li>
+            <li style="font-size:12px">The ceiling of the framework is above your current needs</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="next-btn" onclick="go('s8')">Next: Building from Scratch →</button>
+    </div>
+
+    <!-- SECTION 8 -->
+    <div class="section" id="s8">
+      <div class="section-count">09 / 11 — Building Yours</div>
+      <h1>From Scratch:<br><em>The Primitives</em></h1>
+      <p class="lede">Here is every component you need to build a production-grade agent from nothing, and how to build each one.</p>
+
+      <h2>The minimal agent runtime</h2>
+      <p>These are the five files / modules that constitute a complete custom agent runtime:</p>
+      <pre><span class="cmt">agent/
+├── core.py        # The ReAct loop
+├── tools.py       # Tool registry and executor  
+├── memory.py      # Context and state management
+├── prompts.py     # System prompts and templates
+└── run.py         # Entrypoint, config, orchestration</span></pre>
+
+      <h2>1. The tool registry</h2>
+      <p>A central registry maps tool names to callables and maintains their schemas. This is the foundation of your tool system.</p>
+      <pre><span class="kw">from</span> functools <span class="kw">import</span> wraps
+<span class="kw">from</span> typing <span class="kw">import</span> Callable, Any
+<span class="kw">import</span> inspect, json
+
+<span class="kw">class</span> <span class="fn">ToolRegistry</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        self._tools: dict[str, Callable] = {}
+        self._schemas: list[dict] = []
+
+    <span class="kw">def</span> <span class="fn">tool</span>(self, description: str):
+        <span class="str">"""Decorator to register a function as an agent tool."""</span>
+        <span class="kw">def</span> <span class="fn">decorator</span>(fn: Callable):
+            schema = self.<span class="fn">_build_schema</span>(fn, description)
+            self._tools[fn.__name__] = fn
+            self._schemas.<span class="fn">append</span>(schema)
+            <span class="kw">return</span> fn
+        <span class="kw">return</span> decorator
+
+    <span class="kw">def</span> <span class="fn">_build_schema</span>(self, fn: Callable, description: str) -> dict:
+        <span class="cmt"># Build Anthropic-compatible tool schema from type hints</span>
+        hints = fn.__annotations__
+        props = {}
+        <span class="kw">for</span> name, typ <span class="kw">in</span> hints.items():
+            <span class="kw">if</span> name == <span class="str">"return"</span>: <span class="kw">continue</span>
+            props[name] = {<span class="str">"type"</span>: <span class="fn">python_type_to_json</span>(typ)}
+        <span class="kw">return</span> {
+            <span class="str">"name"</span>: fn.__name__,
+            <span class="str">"description"</span>: description,
+            <span class="str">"input_schema"</span>: {<span class="str">"type"</span>: <span class="str">"object"</span>, <span class="str">"properties"</span>: props,
+                              <span class="str">"required"</span>: list(props.keys())}
+        }
+
+<span class="cmt"># Usage:</span>
+registry = <span class="fn">ToolRegistry</span>()
+
+@registry.<span class="fn">tool</span>(<span class="str">"Search the web for current information"</span>)
+<span class="kw">def</span> <span class="fn">web_search</span>(query: str, num_results: int = <span class="var">5</span>) -> dict:
+    <span class="kw">return</span> serp_api.<span class="fn">search</span>(query, n=num_results)
+
+@registry.<span class="fn">tool</span>(<span class="str">"Read a local file by path"</span>)
+<span class="kw">def</span> <span class="fn">read_file</span>(path: str) -> dict:
+    <span class="kw">with</span> open(path) <span class="kw">as</span> f:
+        <span class="kw">return</span> {<span class="str">"content"</span>: f.<span class="fn">read</span>(), <span class="str">"path"</span>: path}</pre>
+
+      <h2>2. The agent core</h2>
+      <p>A clean, production-ready ReAct loop with proper error handling, tracing, and state management:</p>
+      <pre><span class="kw">import</span> anthropic
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+
+@dataclass
+<span class="kw">class</span> <span class="fn">StepTrace</span>:
+    step: int
+    thought: str | None
+    tool_calls: list[dict]
+    tool_results: list[dict]
+    timestamp: str = field(default_factory=<span class="kw">lambda</span>: datetime.now().<span class="fn">isoformat</span>())
+
+<span class="kw">class</span> <span class="fn">Agent</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, registry: ToolRegistry, system: str,
+                 model: str = <span class="str">"claude-sonnet-4-20250514"</span>,
+                 max_steps: int = <span class="var">20</span>):
+        self.client = anthropic.<span class="fn">Anthropic</span>()
+        self.registry = registry
+        self.system = system
+        self.model = model
+        self.max_steps = max_steps
+        self.trace: list[StepTrace] = []
+
+    <span class="kw">def</span> <span class="fn">run</span>(self, task: str) -> str:
+        messages = [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: task}]
+
+        <span class="kw">for</span> step <span class="kw">in</span> range(self.max_steps):
+            resp = self.client.messages.<span class="fn">create</span>(
+                model=self.model,
+                system=self.system,
+                tools=self.registry._schemas,
+                messages=messages,
+                max_tokens=<span class="var">4096</span>,
+            )
+
+            <span class="cmt"># Extract thoughts (text blocks)</span>
+            thought = <span class="kw">next</span>((b.text <span class="kw">for</span> b <span class="kw">in</span> resp.content
+                           <span class="kw">if</span> b.type == <span class="str">"text"</span>), <span class="kw">None</span>)
+
+            <span class="kw">if</span> resp.stop_reason == <span class="str">"end_turn"</span>:
+                self.trace.<span class="fn">append</span>(<span class="fn">StepTrace</span>(step, thought, [], []))
+                <span class="kw">return</span> thought or <span class="str">""</span>
+
+            <span class="cmt"># Execute tool calls</span>
+            tool_calls = []
+            tool_results_content = []
+            <span class="kw">for</span> block <span class="kw">in</span> resp.content:
+                <span class="kw">if</span> block.type != <span class="str">"tool_use"</span>: <span class="kw">continue</span>
+                fn = self.registry._tools.<span class="fn">get</span>(block.name)
+                result = fn(**block.input) <span class="kw">if</span> fn <span class="kw">else</span> {<span class="str">"error"</span>: <span class="str">"unknown tool"</span>}
+                tool_calls.<span class="fn">append</span>({<span class="str">"name"</span>: block.name, <span class="str">"input"</span>: block.input})
+                tool_results_content.<span class="fn">append</span>({
+                    <span class="str">"type"</span>: <span class="str">"tool_result"</span>,
+                    <span class="str">"tool_use_id"</span>: block.id,
+                    <span class="str">"content"</span>: json.<span class="fn">dumps</span>(result)
+                })
+
+            <span class="cmt"># Append to conversation and trace</span>
+            messages += [
+                {<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: resp.content},
+                {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: tool_results_content},
+            ]
+            self.trace.<span class="fn">append</span>(<span class="fn">StepTrace</span>(step, thought, tool_calls, tool_results_content))
+
+        <span class="kw">raise</span> RuntimeError(<span class="str">f"Agent exceeded {self.max_steps} steps"</span>)</pre>
+
+      <h2>3. The prompt layer</h2>
+      <p>System prompts for agents are different from regular prompts. They need to establish the agent's persona, define its goal-completion criteria, and explain how to use tools effectively. Key sections:</p>
+      <pre>SYSTEM_PROMPT = <span class="str">"""
+You are a research agent. Your job is to answer questions
+thoroughly using the tools available to you.
+
+BEHAVIOR:
+- Think step by step before acting.
+- Use the minimum number of tool calls needed.
+- If a tool returns an error, reason about why and try a different approach.
+- When you have enough information to answer, do so — don't over-research.
+
+COMPLETION CRITERIA:
+- You are done when you can answer the original question completely.
+- State your confidence level in your final answer.
+- Cite sources by including URLs in your response.
+
+CONSTRAINTS:
+- Do not write files unless explicitly asked.
+- Do not send emails or messages without explicit confirmation.
+- If you're unsure about a destructive action, ask for confirmation.
+"""</span></pre>
+
+      <h2>4. Streaming output</h2>
+      <p>For production UIs, you need to stream the agent's output so users see progress. With the Anthropic SDK:</p>
+      <pre><span class="kw">with</span> client.messages.<span class="fn">stream</span>(
+    model=<span class="str">"claude-sonnet-4-20250514"</span>,
+    system=system,
+    messages=messages,
+    tools=tools,
+    max_tokens=<span class="var">4096</span>,
+) <span class="kw">as</span> stream:
+    <span class="kw">for</span> event <span class="kw">in</span> stream:
+        <span class="kw">if</span> hasattr(event, <span class="str">"delta"</span>) <span class="kw">and</span> hasattr(event.delta, <span class="str">"text"</span>):
+            <span class="fn">yield</span> event.delta.text  <span class="cmt"># stream text tokens to UI</span>
+
+    final = stream.<span class="fn">get_final_message</span>()
+    <span class="cmt"># process tool calls from final message as before</span></pre>
+
+      <button class="next-btn" onclick="go('s9')">Next: Production Hardening →</button>
+    </div>
+
+    <!-- SECTION 9 -->
+    <div class="section" id="s9">
+      <div class="section-count">10 / 11 — Building Yours</div>
+      <h1>Production<br><em>Hardening</em></h1>
+      <p class="lede">A prototype agent is 50 lines. A production agent is 500 — the rest is all the ways things can go wrong and how you handle them.</p>
+
+      <h2>The failure modes to plan for</h2>
+      <div class="grid2">
+        <div class="card"><h4>Infinite loops</h4><p>Agent calls a tool, gets an error, retries, gets the same error, retries forever. Solution: max step limit + error count per tool + exponential backoff.</p></div>
+        <div class="card"><h4>Context window overflow</h4><p>Long conversations exhaust the token limit. Solution: implement sliding window or summarization before the limit is hit.</p></div>
+        <div class="card"><h4>Hallucinated tool calls</h4><p>Model invents tool names or parameter formats that don't exist. Solution: validate tool names and input schemas before execution. Return structured errors.</p></div>
+        <div class="card"><h4>Tool timeouts</h4><p>A web request or API call hangs. Solution: always wrap tool execution in asyncio.wait_for with a timeout. Return error on timeout, let model decide how to recover.</p></div>
+        <div class="card"><h4>Cost overruns</h4><p>A complex task runs 50 steps and costs $20. Solution: budget tokens per task, track spend per run, alert + hard-stop at limits.</p></div>
+        <div class="card"><h4>Prompt injection</h4><p>Malicious content in tool results hijacks the agent's behavior. Solution: sanitize tool output, consider a separate validation step for untrusted content.</p></div>
+      </div>
+
+      <h2>Observability: what you must log</h2>
+      <p>Every production agent needs structured logging. At minimum, log:</p>
+      <pre><span class="cmt"># Per-run metadata</span>
+{
+  <span class="str">"run_id"</span>: <span class="str">"uuid"</span>,
+  <span class="str">"task"</span>: <span class="str">"..."</span>,
+  <span class="str">"model"</span>: <span class="str">"claude-sonnet-4-20250514"</span>,
+  <span class="str">"total_steps"</span>: <span class="var">7</span>,
+  <span class="str">"total_tokens"</span>: <span class="var">12847</span>,      <span class="cmt"># track for cost</span>
+  <span class="str">"total_cost_usd"</span>: <span class="var">0.038</span>,
+  <span class="str">"duration_ms"</span>: <span class="var">8420</span>,
+  <span class="str">"status"</span>: <span class="str">"success"</span>,         <span class="cmt"># success / max_steps / error</span>
+  <span class="str">"result"</span>: <span class="str">"..."</span>
+}
+
+<span class="cmt"># Per-step trace</span>
+{
+  <span class="str">"run_id"</span>: <span class="str">"uuid"</span>,
+  <span class="str">"step"</span>: <span class="var">3</span>,
+  <span class="str">"thought"</span>: <span class="str">"I need to search for the latest data..."</span>,
+  <span class="str">"tool_calls"</span>: [{<span class="str">"name"</span>: <span class="str">"web_search"</span>, <span class="str">"input"</span>: {...}}],
+  <span class="str">"tool_results"</span>: [{<span class="str">"success"</span>: <span class="kw">true</span>, <span class="str">"data"</span>: {...}}],
+  <span class="str">"tokens_this_step"</span>: <span class="var">1847</span>,
+  <span class="str">"step_duration_ms"</span>: <span class="var">1203</span>
+}</pre>
+
+      <h2>Evaluation: how do you know it works?</h2>
+      <p>Agent evaluation is hard because there's no single correct answer. Three approaches:</p>
+      <div class="step-row"><div class="step-num">1</div><div><strong style="font-weight:500">Trajectory evaluation:</strong> Did the agent take reasonable steps? Build a golden set of tasks with expected tool-call sequences. Check that the agent hits the required tools in roughly the right order.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div><strong style="font-weight:500">Output evaluation:</strong> Is the final answer correct? Use an LLM-as-judge approach — have a separate model grade the final output against a rubric or reference answer.</div></div>
+      <div class="step-row"><div class="step-num">3</div><div><strong style="font-weight:500">End-to-end metrics:</strong> Task completion rate, average steps per task, average cost per task, error rate by type. Track these over time as you change models or prompts.</div></div>
+
+      <h2>Cost optimization</h2>
+      <ul>
+        <li>Use a smaller, cheaper model for tool execution decisions (haiku-class) and a larger model only for synthesis</li>
+        <li>Cache tool results where possible — the same web search called twice in one session is wasteful</li>
+        <li>Compress tool results before appending to context — strip HTML, truncate long pages, summarize documents</li>
+        <li>Use prompt caching (Anthropic supports this) for static system prompts that repeat across runs</li>
+        <li>Set a per-task token budget and hard-stop when it's hit, with a graceful degradation message</li>
+      </ul>
+
+      <h2>Security considerations</h2>
+      <div class="callout callout-blue">
+        <span class="inline-label">security</span>
+        Agents with write access are powerful and dangerous. Always apply the principle of least privilege: only give an agent the tools it actually needs for its task. An agent that can read and write files and send emails is a significant attack surface if it ever processes untrusted input. Sandbox write operations behind confirmation, rate limits, and scope constraints.
+      </div>
+
+      <button class="next-btn" onclick="go('s10')">Next: Your Roadmap →</button>
+    </div>
+
+    <!-- SECTION 10 -->
+    <div class="section" id="s10">
+      <div class="section-count">11 / 11 — Your Roadmap</div>
+      <h1>Your<br><em>Roadmap</em></h1>
+      <p class="lede">Here's a concrete learning and building path, sequenced from fundamentals to full agentic systems.</p>
+
+      <h2>Phase 1: Fundamentals (week 1–2)</h2>
+      <div class="step-row"><div class="step-num">1</div><div>Implement the raw ReAct loop from scratch using only the Anthropic SDK. No frameworks. Give it 2–3 tools (web search, read file, calculate). Run 10 different tasks and read every step of the trace.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div>Instrument it fully: structured logging per step, total token tracking, duration. Build the habit of observability before complexity.</div></div>
+      <div class="step-row"><div class="step-num">3</div><div>Add the tool registry pattern with the decorator API. Write 5 tools with careful descriptions. Observe how description quality changes the model's tool selection behavior.</div></div>
+
+      <h2>Phase 2: State and memory (week 3–4)</h2>
+      <div class="step-row"><div class="step-num">4</div><div>Implement structured agent state (<code>AgentState</code>). Run a task long enough that you hit context pressure. Implement the sliding window or summarization strategy.</div></div>
+      <div class="step-row"><div class="step-num">5</div><div>Add a vector memory store (use ChromaDB or Qdrant locally). Build a simple RAG tool that retrieves relevant context from a document corpus. Evaluate retrieval quality.</div></div>
+      <div class="step-row"><div class="step-num">6</div><div>Implement Reflexion: at the end of each failed run, save a critique. Inject past critiques on future runs. Measure improvement on repeat task types.</div></div>
+
+      <h2>Phase 3: Multi-agent (week 5–6)</h2>
+      <div class="step-row"><div class="step-num">7</div><div>Build an orchestrator that spawns subagents as tool calls. Start simple: one researcher, one writer. The orchestrator only synthesizes — it doesn't do research itself.</div></div>
+      <div class="step-row"><div class="step-num">8</div><div>Add parallel fan-out with <code>asyncio.gather</code>. Run the same research task in serial vs. parallel. Measure wall-clock time improvement vs. cost increase.</div></div>
+      <div class="step-row"><div class="step-num">9</div><div>Implement a HITL checkpoint for your most destructive tool. Wire it up to a real notification (Slack webhook, email). Run an end-to-end test where the human in the loop is you.</div></div>
+
+      <h2>Phase 4: Production (week 7–8)</h2>
+      <div class="step-row"><div class="step-num">10</div><div>Build an evaluation harness. Define 20 test tasks with expected behaviors. Automate the eval pipeline. Track task completion rate and cost per task as your baseline.</div></div>
+      <div class="step-row"><div class="step-num">11</div><div>Add cost budget enforcement, prompt injection defense, and structured error recovery. Break your own agent with adversarial inputs. Fix what breaks.</div></div>
+      <div class="step-row"><div class="step-num">12</div><div>Explore a framework (LangGraph or Pydantic AI) now that you understand what's under the hood. You'll be able to see through the abstractions and use them appropriately rather than blindly.</div></div>
+
+      <h2>The most important principle</h2>
+      <div class="callout callout-teal">
+        <span class="inline-label">final principle</span>
+        Understand the primitives before you add abstractions. An agent is a loop, some tools, and a well-designed prompt. Every framework in the world is just these three things with different APIs on top. If you understand the primitives deeply, you can build, debug, and extend any agentic system — regardless of what framework the codebase uses.
+      </div>
+
+      <div class="divider"></div>
+      <h2>Applying this to Navi</h2>
+      <p>You're already building in this direction. Navi's architecture — on-device Whisper → text injection → macOS APIs — is a tight agentic pipeline with a clear contract: audio input → transcribed text → AX/pasteboard action. The "tool" is the text injection layer. The "reasoning" is currently bypassed (no LLM step needed for dictation). But the agent runtime you build for your knowledge aggregation project with Jackson is directly transferable. The Flask + Claude API stack you're building is essentially a web-hosted agent — the feed aggregation, the Claude call, the structured card output. That's a single-agent plan-and-execute pattern. Build the raw loop there first, instrument it, then decide if you need LangGraph or if your custom layer is sufficient.</p>
+      <p>You're closer than you think.</p>
+
+      <button class="next-btn" onclick="go('s0')">← Back to the beginning</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const sections = ['s0','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'];
+const prog = document.getElementById('prog');
+
+function go(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector(`[data-sec="${id}"]`).classList.add('active');
+  const idx = sections.indexOf(id);
+  prog.style.width = ((idx + 1) / sections.length * 100) + '%';
+  document.querySelector('.main').scrollTop = 0;
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => go(item.dataset.sec));
+});
+</script>
